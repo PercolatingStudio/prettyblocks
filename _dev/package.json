@@ -21,7 +21,7 @@
     "@tinymce/tinymce-vue": "^5.1.1",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vueform/multiselect": "^2.6.11",
-    "@vuepic/vue-datepicker": "^14.1.0",
+    "@vuepic/vue-datepicker": "^14.0.0",
     "@vueup/vue-quill": "~1.2.0",
     "autoprefixer": "^10.7.1",
     "dropzone": "^6.3.5",
