@@ -9367,7 +9367,7 @@ Expected function or array of functions, received type ${typeof value}.`
     });
     window.navigation.addEventListener("navigate", (event2) => {
       let url = event2.destination.url;
-      if (url !== "about:blank") {
+      if (url !== "about:blank" && url !== window.frameElement?.src) {
         event2.preventDefault();
         let context = getContext();
         let params = {
