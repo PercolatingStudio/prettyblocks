@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { withPrettyBlocksMode } from '../_dev/src/store/previewUrl.mjs';
 
 const shop = 'https://shop.example.test/store/';
@@ -77,3 +79,39 @@ test('a back-office startup_url round trip retains the query and combination', (
   assert.equal(reopened, product + '?id=1&prettyblocks=1' + combination);
   assert.equal(withPrettyBlocksMode(reopened, shop), reopened);
 });
+
+// The release packages the tracked iframe script separately from the Vite editor.
+for (const path of ['_dev/src/scripts/prettyblocks.js', 'views/js/build/build.js']) {
+  test(path + ': let the BO load its requested iframe URL without echoing another navigation', () => {
+    const source = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    const listeners = {};
+    const messages = [];
+    const addEventListener = (name, handler) => { listeners[name] = handler; };
+    const document = { addEventListener, createElement: () => ({}), querySelectorAll: () => [] };
+    const target = shop + 'fr/4-hommes?prettyblocks=1';
+    const window = {
+      document, addEventListener, location: { href: product }, frameElement: { src: target },
+      navigation: { addEventListener }, parent: { postMessage: message => messages.push(message) },
+    };
+    runInNewContext(source.replace(/^import .*$/gm, ''), {
+      document, window, prestashop: { language: { id: 1 }, modules: { prettyblocks: {} } },
+    });
+    listeners.DOMContentLoaded();
+    const navigate = url => {
+      let cancelled = false;
+      listeners.navigate({ destination: { url }, preventDefault() { cancelled = true; } });
+      return cancelled;
+    };
+
+    assert.equal(navigate(target), false);
+    assert.equal(navigate('about:blank'), false);
+    assert.equal(messages.length, 0);
+
+    // Storefront-driven navigation must still go through the editor.
+    const other = product + combination;
+    assert.equal(navigate(other), true);
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0].type, 'setForceNewUrl');
+    assert.equal(messages[0].params.url, other);
+  });
+}

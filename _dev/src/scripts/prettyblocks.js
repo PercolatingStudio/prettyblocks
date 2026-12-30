@@ -222,7 +222,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
         
     window.navigation.addEventListener("navigate", (event) => {
         let url = event.destination.url;
-        if (url !== 'about:blank') {
+        // The editor already set iframe.src. Cancelling it would leave the old page loading.
+        if (url !== 'about:blank' && url !== window.frameElement?.src) {
             event.preventDefault(); // Empêche la navigation vers la nouvelle URL
 
             let context = getContext();

@@ -11,6 +11,7 @@ RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
     && corepack yarn install --frozen-lockfile --non-interactive
 
 COPY _dev ./_dev
+COPY views/js/build/build.js ./views/js/build/build.js
 RUN node --test tests/fileupload-clear.test.mjs
 COPY tests/block-selection.test.mjs tests/datepicker-compat.test.mjs \
     tests/preview-url.test.mjs tests/repeater-add.test.mjs tests/vite-compat.test.mjs ./tests/
